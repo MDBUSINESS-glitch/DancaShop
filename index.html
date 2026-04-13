@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DancaShop — Marketplace de Manuel Danca</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --brand:#E8500A;--brand-dark:#B03C06;--brand-light:#FFF0E8;
+    --ink:#1A1209;--muted:#6B5F55;--surface:#FFFAF6;--white:#FFFFFF;
+    --border:#EDE3DA;--gold:#C68B2A;--success:#2D7A3A;
+  }
+  body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--ink);min-height:100vh}
+  a{text-decoration:none;color:inherit}
+  img{display:block;width:100%;object-fit:cover}
+
+  /* ── TOPBAR ── */
+  .topbar{background:var(--ink);color:#C8C0B8;font-size:12px;padding:6px 0;text-align:center;letter-spacing:.04em}
+  .topbar a{color:var(--brand);font-weight:500}
+
+  /* ── HEADER ── */
+  header{background:var(--white);border-bottom:1.5px solid var(--border);position:sticky;top:0;z-index:100}
+  .header-inner{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:20px;height:68px}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;letter-spacing:-.5px;white-space:nowrap}
+  .logo span{color:var(--brand)}
+  .logo sup{font-size:10px;color:var(--gold);font-weight:600;letter-spacing:.1em;vertical-align:super}
+  .search-wrap{flex:1;max-width:640px;display:flex;border:2px solid var(--border);border-radius:40px;overflow:hidden;transition:border-color .2s}
+  .search-wrap:focus-within{border-color:var(--brand)}
+  .search-cat{border:none;outline:none;background:#F5F0EB;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--muted);padding:0 14px;border-right:1.5px solid var(--border);cursor:pointer;min-width:130px}
+  .search-input{flex:1;border:none;outline:none;padding:0 16px;font-family:'DM Sans',sans-serif;font-size:14px;background:transparent}
+  .search-btn{background:var(--brand);border:none;padding:0 22px;color:#fff;font-size:16px;cursor:pointer;transition:background .2s}
+  .search-btn:hover{background:var(--brand-dark)}
+  .header-actions{display:flex;align-items:center;gap:4px;margin-left:auto}
+  .hbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px;border-radius:10px;cursor:pointer;transition:background .2s;border:none;background:none;font-family:'DM Sans',sans-serif;color:var(--ink)}
+  .hbtn:hover{background:#F5F0EB}
+  .hbtn .ico{font-size:20px;line-height:1}
+  .hbtn .lbl{font-size:11px;color:var(--muted);white-space:nowrap}
+  .hbtn.cart .ico{position:relative;display:inline-block}
+  .cart-count{position:absolute;top:-6px;right:-8px;background:var(--brand);color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:1px 5px;font-family:'Syne',sans-serif}
+
+  /* ── NAV ── */
+  nav{background:var(--ink);border-bottom:3px solid var(--brand)}
+  .nav-inner{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:0;overflow-x:auto;scrollbar-width:none}
+  .nav-inner::-webkit-scrollbar{display:none}
+  .nav-link{color:#D4CCC4;font-size:13.5px;font-weight:400;padding:12px 16px;white-space:nowrap;transition:color .2s,background .2s;border-bottom:3px solid transparent;margin-bottom:-3px;cursor:pointer}
+  .nav-link:hover,.nav-link.active{color:#fff;border-bottom-color:var(--brand)}
+  .nav-link.active{font-weight:500}
+
+  /* ── HERO ── */
+  .hero{max-width:1280px;margin:28px auto;padding:0 24px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .hero-main{background:linear-gradient(135deg,#1A1209 60%,#3D2810);border-radius:16px;padding:52px 48px;display:flex;flex-direction:column;justify-content:space-between;min-height:380px;position:relative;overflow:hidden}
+  .hero-main::after{content:'';position:absolute;right:-60px;top:-60px;width:360px;height:360px;background:radial-gradient(circle,rgba(232,80,10,.35) 0%,transparent 70%);pointer-events:none}
+  .hero-tag{background:var(--brand);color:#fff;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:5px 14px;border-radius:20px;display:inline-block;margin-bottom:20px}
+  .hero-title{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:#fff;line-height:1.1;margin-bottom:16px}
+  .hero-title em{color:var(--brand);font-style:normal}
+  .hero-sub{color:#A89880;font-size:15px;line-height:1.6;margin-bottom:32px;max-width:380px}
+  .hero-cta{display:inline-flex;align-items:center;gap:10px;background:var(--brand);color:#fff;font-size:15px;font-weight:600;padding:14px 28px;border-radius:40px;width:fit-content;transition:background .2s,transform .15s;cursor:pointer}
+  .hero-cta:hover{background:var(--brand-dark);transform:translateY(-1px)}
+  .hero-cta .arr{font-size:18px}
+  .hero-side{display:flex;flex-direction:column;gap:14px}
+  .hero-card{border-radius:14px;padding:28px 28px;display:flex;flex-direction:column;justify-content:flex-end;min-height:180px;position:relative;overflow:hidden;cursor:pointer;transition:transform .2s}
+  .hero-card:hover{transform:scale(1.01)}
+  .hero-card.orange{background:linear-gradient(135deg,#E8500A,#C03A06)}
+  .hero-card.amber{background:linear-gradient(135deg,#C68B2A,#8A5E10)}
+  .hero-card-tag{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:6px}
+  .hero-card-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#fff}
+  .hero-card-sub{font-size:13px;color:rgba(255,255,255,.75);margin-top:4px}
+
+  /* ── CATEGORIES ── */
+  .section{max-width:1280px;margin:0 auto;padding:0 24px 40px}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px}
+  .section-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700}
+  .section-link{font-size:13px;color:var(--brand);font-weight:500;cursor:pointer}
+  .section-link:hover{text-decoration:underline}
+  .cats{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
+  .cat-item{background:var(--white);border:1.5px solid var(--border);border-radius:14px;padding:18px 12px 14px;text-align:center;cursor:pointer;transition:border-color .2s,transform .15s,box-shadow .2s}
+  .cat-item:hover{border-color:var(--brand);transform:translateY(-3px);box-shadow:0 8px 24px rgba(232,80,10,.12)}
+  .cat-ico{font-size:30px;margin-bottom:8px}
+  .cat-name{font-size:12px;font-weight:500;color:var(--ink);line-height:1.3}
+
+  /* ── DEALS STRIP ── */
+  .deals-strip{background:var(--ink);margin:0 0 40px;padding:18px 0}
+  .deals-strip-inner{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:24px;overflow-x:auto;scrollbar-width:none}
+  .deals-strip-inner::-webkit-scrollbar{display:none}
+  .deal-badge{flex-shrink:0;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 16px;cursor:pointer;transition:background .2s}
+  .deal-badge:hover{background:rgba(232,80,10,.18);border-color:var(--brand)}
+  .deal-badge .pct{background:var(--brand);color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;padding:3px 10px;border-radius:6px}
+  .deal-badge .info{display:flex;flex-direction:column}
+  .deal-badge .dname{color:#fff;font-size:13px;font-weight:500}
+  .deal-badge .dcat{color:#8A7D70;font-size:11px}
+  .deals-label{color:var(--gold);font-family:'Syne',sans-serif;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;border-right:1.5px solid rgba(255,255,255,.15);padding-right:24px;flex-shrink:0}
+
+  /* ── PRODUCT GRID ── */
+  .products{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+  .pcard{background:var(--white);border:1.5px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .15s}
+  .pcard:hover{border-color:rgba(232,80,10,.4);box-shadow:0 8px 32px rgba(232,80,10,.1);transform:translateY(-3px)}
+  .pcard-img{height:200px;background:#F5F0EB;position:relative;overflow:hidden}
+  .pcard-img img{height:100%;object-fit:cover;transition:transform .3s}
+  .pcard:hover .pcard-img img{transform:scale(1.04)}
+  .pcard-badge{position:absolute;top:10px;left:10px;background:var(--brand);color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:.04em}
+  .pcard-badge.new{background:var(--success)}
+  .pcard-badge.hot{background:#D94A06}
+  .pcard-wish{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.9);width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;border:1px solid var(--border);transition:background .2s}
+  .pcard-wish:hover{background:#FFF0E8}
+  .pcard-body{padding:14px 14px 16px}
+  .pcard-cat{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+  .pcard-name{font-size:14px;font-weight:500;line-height:1.4;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pcard-seller{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+  .pcard-seller-av{width:18px;height:18px;border-radius:50%;background:var(--brand-light);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--brand)}
+  .pcard-seller-name{font-size:11px;color:var(--muted)}
+  .pcard-stars{color:var(--gold);font-size:11px}
+  .pcard-price-row{display:flex;align-items:baseline;justify-content:space-between}
+  .pcard-price{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--ink)}
+  .pcard-old{font-size:12px;color:var(--muted);text-decoration:line-through;margin-left:6px}
+  .pcard-add{background:var(--brand);color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:background .2s}
+  .pcard-add:hover{background:var(--brand-dark)}
+
+  /* ── PROMO BAND ── */
+  .promo-band{max-width:1280px;margin:0 auto 40px;padding:0 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .promo-card{border-radius:14px;padding:28px 28px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .15s}
+  .promo-card:hover{transform:translateY(-2px)}
+  .promo-card.a{background:var(--brand-light);border:1.5px solid rgba(232,80,10,.2)}
+  .promo-card.b{background:#F0F8FF;border:1.5px solid rgba(21,101,192,.15)}
+  .promo-card.c{background:#F5FFF5;border:1.5px solid rgba(45,122,58,.15)}
+  .promo-ico{font-size:28px}
+  .promo-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700}
+  .promo-desc{font-size:13px;color:var(--muted);line-height:1.5}
+  .promo-cta{font-size:13px;font-weight:600;margin-top:4px}
+  .promo-card.a .promo-cta{color:var(--brand)}
+  .promo-card.b .promo-cta{color:#1565C0}
+  .promo-card.c .promo-cta{color:var(--success)}
+
+  /* ── TRUSTED SELLERS ── */
+  .sellers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .seller-card{background:var(--white);border:1.5px solid var(--border);border-radius:14px;padding:24px;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+  .seller-card:hover{border-color:var(--brand);box-shadow:0 4px 20px rgba(232,80,10,.1)}
+  .seller-av{width:64px;height:64px;border-radius:50%;background:var(--brand-light);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--brand);margin-bottom:12px;border:3px solid rgba(232,80,10,.2)}
+  .seller-name{font-weight:600;font-size:15px;margin-bottom:4px}
+  .seller-items{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .seller-stars{color:var(--gold);font-size:13px;margin-bottom:10px}
+  .seller-follow{border:1.5px solid var(--brand);color:var(--brand);border-radius:20px;padding:6px 18px;font-size:12px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
+  .seller-follow:hover{background:var(--brand);color:#fff}
+
+  /* ── FOOTER ── */
+  footer{background:var(--ink);color:#A89880;margin-top:60px}
+  .footer-top{max-width:1280px;margin:0 auto;padding:48px 24px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:40px}
+  .footer-brand .logo{margin-bottom:14px}
+  .footer-brand p{font-size:13px;line-height:1.7;color:#7A6E64;max-width:260px}
+  .footer-brand .socials{display:flex;gap:10px;margin-top:16px}
+  .soc-btn{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;transition:background .2s}
+  .soc-btn:hover{background:var(--brand)}
+  .footer-col h4{font-family:'Syne',sans-serif;color:#fff;font-size:14px;font-weight:600;margin-bottom:16px;letter-spacing:.04em}
+  .footer-col ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .footer-col ul li a{font-size:13px;color:#7A6E64;transition:color .2s}
+  .footer-col ul li a:hover{color:var(--brand)}
+  .footer-bottom{border-top:1px solid rgba(255,255,255,.08);max-width:1280px;margin:0 auto;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+  .footer-bottom .copy{color:#5A4E44}
+  .footer-bottom .pay-icons{display:flex;gap:8px}
+  .pay-ico{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:4px 12px;font-size:11px;color:#A89880;font-weight:500}
+
+  /* ── RESPONSIVIDADE BÁSICA ── */
+  @media(max-width:1100px){
+    .products{grid-template-columns:repeat(4,1fr)}
+    .cats{grid-template-columns:repeat(4,1fr)}
+    .hero{grid-template-columns:1fr}
+    .hero-side{flex-direction:row}
+    .footer-top{grid-template-columns:1fr 1fr;gap:28px}
+  }
+  @media(max-width:768px){
+    .products{grid-template-columns:repeat(2,1fr)}
+    .sellers{grid-template-columns:repeat(2,1fr)}
+    .promo-band{grid-template-columns:1fr}
+    .header-inner{padding:0 16px;gap:12px}
+    .hero-title{font-size:30px}
+    .nav-link{padding:10px 12px;font-size:13px}
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  📦 Entrega grátis em pedidos acima de 2.500 MZN &nbsp;|&nbsp;
+  <a href="#">Registe-se</a> e ganhe 10% de desconto na primeira compra
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo">Danca<span>Shop</span><sup>®</sup></a>
+    <div class="search-wrap">
+      <select class="search-cat">
+        <option>Todas categorias</option>
+        <option>Electrónica</option>
+        <option>Moda</option>
+        <option>Casa &amp; Jardim</option>
+        <option>Desporto</option>
+        <option>Automóvel</option>
+      </select>
+      <input class="search-input" placeholder="O que procura hoje?..." type="text">
+      <button class="search-btn">🔍</button>
+    </div>
+    <div class="header-actions">
+      <button class="hbtn"><span class="ico">👤</span><span class="lbl">Entrar</span></button>
+      <button class="hbtn"><span class="ico">🤍</span><span class="lbl">Favoritos</span></button>
+      <button class="hbtn cart">
+        <span class="ico" style="position:relative;display:inline-block">🛒<span class="cart-count">3</span></span>
+        <span class="lbl">Carrinho</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a class="nav-link active">Início</a>
+    <a class="nav-link">Electrónica</a>
+    <a class="nav-link">Moda</a>
+    <a class="nav-link">Casa &amp; Jardim</a>
+    <a class="nav-link">Desporto</a>
+    <a class="nav-link">Automóvel</a>
+    <a class="nav-link">Saúde &amp; Beleza</a>
+    <a class="nav-link">Brinquedos</a>
+    <a class="nav-link">Alimentos</a>
+    <a class="nav-link" style="color:var(--brand);font-weight:600">🔥 Promoções</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-main">
+    <div>
+      <span class="hero-tag">⚡ Semana de Ofertas — Até 60% OFF</span>
+      <h1 class="hero-title">Bem-vindo ao<br><em>DancaShop</em></h1>
+      <p class="hero-sub">O marketplace de Manuel Danca. Encontre tudo o que precisa — dos melhores vendedores de Moçambique e do mundo.</p>
+      <a class="hero-cta" href="#">Explorar agora <span class="arr">→</span></a>
+    </div>
+  </div>
+  <div class="hero-side">
+    <div class="hero-card orange" style="flex:1">
+      <div class="hero-card-tag">Novidade</div>
+      <div class="hero-card-title">Smartphones &amp; Tech</div>
+      <div class="hero-card-sub">Últimos modelos disponíveis</div>
+    </div>
+    <div class="hero-card amber" style="flex:1">
+      <div class="hero-card-tag">Destaque</div>
+      <div class="hero-card-title">Moda &amp; Estilo</div>
+      <div class="hero-card-sub">Coleção Outono 2025</div>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<div class="section">
+  <div class="section-head">
+    <h2 class="section-title">Explorar Categorias</h2>
+    <a class="section-link">Ver todas →</a>
+  </div>
+  <div class="cats">
+    <div class="cat-item"><div class="cat-ico">📱</div><div class="cat-name">Electrónica</div></div>
+    <div class="cat-item"><div class="cat-ico">👗</div><div class="cat-name">Moda</div></div>
+    <div class="cat-item"><div class="cat-ico">🏠</div><div class="cat-name">Casa &amp; Jardim</div></div>
+    <div class="cat-item"><div class="cat-ico">⚽</div><div class="cat-name">Desporto</div></div>
+    <div class="cat-item"><div class="cat-ico">🚗</div><div class="cat-name">Automóvel</div></div>
+    <div class="cat-item"><div class="cat-ico">💄</div><div class="cat-name">Beleza</div></div>
+    <div class="cat-item"><div class="cat-ico">🧸</div><div class="cat-name">Brinquedos</div></div>
+    <div class="cat-item"><div class="cat-ico">📚</div><div class="cat-name">Livros</div></div>
+  </div>
+</div>
+
+<!-- DEALS STRIP -->
+<div class="deals-strip">
+  <div class="deals-strip-inner">
+    <span class="deals-label">Ofertas do dia</span>
+    <div class="deal-badge"><span class="pct">-45%</span><span class="info"><span class="dname">Samsung Galaxy A55</span><span class="dcat">Electrónica</span></span></div>
+    <div class="deal-badge"><span class="pct">-30%</span><span class="info"><span class="dname">Nike Air Max 270</span><span class="dcat">Calçado</span></span></div>
+    <div class="deal-badge"><span class="pct">-60%</span><span class="info"><span class="dname">Sofá 3 Lugares</span><span class="dcat">Mobiliário</span></span></div>
+    <div class="deal-badge"><span class="pct">-25%</span><span class="info"><span class="dname">Bicicleta MTB 26"</span><span class="dcat">Desporto</span></span></div>
+    <div class="deal-badge"><span class="pct">-50%</span><span class="info"><span class="dname">Airfryer 4L Digital</span><span class="dcat">Electrodomésticos</span></span></div>
+    <div class="deal-badge"><span class="pct">-35%</span><span class="info"><span class="dname">Perfume Chanel N°5</span><span class="dcat">Beleza</span></span></div>
+    <div class="deal-badge"><span class="pct">-20%</span><span class="info"><span class="dname">MacBook Air M2</span><span class="dcat">Computadores</span></span></div>
+  </div>
+</div>
+
+<!-- FEATURED PRODUCTS -->
+<div class="section">
+  <div class="section-head">
+    <h2 class="section-title">Produtos em Destaque</h2>
+    <a class="section-link">Ver todos →</a>
+  </div>
+  <div class="products">
+
+    <!-- Card 1 -->
+    <div class="pcard">
+      <div class="pcard-img" style="background:#EAF0FA">
+        <span class="pcard-badge">-45%</span>
+        <span class="pcard-wish">🤍</span>
+        <img src="https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=250&fit=crop" alt="Samsung">
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat">Electrónica</div>
+        <div class="pcard-name">Samsung Galaxy A55 5G 256GB Azul Marinho</div>
+        <div class="pcard-seller">
+          <div class="pcard-seller-av">TL</div>
+          <span class="pcard-seller-name">TechLux Store</span>
+          <span class="pcard-stars">★★★★★</span>
+        </div>
+        <div class="pcard-price-row">
+          <div><span class="pcard-price">12.500 MZN</span><span class="pcard-old">22.000</span></div>
+          <button class="pcard-add">+ Cesto</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="pcard">
+      <div class="pcard-img" style="background:#F5F0E8">
+        <span class="pcard-badge new">Novo</span>
+        <span class="pcard-wish">🤍</span>
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=250&fit=crop" alt="Nike">
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat">Calçado</div>
+        <div class="pcard-name">Nike Air Max 270 Branco e Laranja</div>
+        <div class="pcard-seller">
+          <div class="pcard-seller-av">MZ</div>
+          <span class="pcard-seller-name">ModaZone Moz</span>
+          <span class="pcard-stars">★★★★☆</span>
+        </div>
+        <div class="pcard-price-row">
+          <div><span class="pcard-price">4.800 MZN</span><span class="pcard-old">6.500</span></div>
+          <button class="pcard-add">+ Cesto</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="pcard">
+      <div class="pcard-img" style="background:#EFF8F0">
+        <span class="pcard-badge hot">🔥 Hot</span>
+        <span class="pcard-wish">🤍</span>
+        <img src="https://images.unsplash.com/photo-1567538096621-38d2284b23ff?w=400&h=250&fit=crop" alt="Sofá">
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat">Casa &amp; Jardim</div>
+        <div class="pcard-name">Sofá Moderno 3 Lugares Cinzento Antracite</div>
+        <div class="pcard-seller">
+          <div class="pcard-seller-av">DH</div>
+          <span class="pcard-seller-name">Deco Home</span>
+          <span class="pcard-stars">★★★★★</span>
+        </div>
+        <div class="pcard-price-row">
+          <div><span class="pcard-price">28.000 MZN</span></div>
+          <button class="pcard-add">+ Cesto</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="pcard">
+      <div class="pcard-img" style="background:#FFF5EA">
+        <span class="pcard-badge">-30%</span>
+        <span class="pcard-wish">🤍</span>
+        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=250&fit=crop" alt="Headphones">
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat">Áudio</div>
+        <div class="pcard-name">Sony WH-1000XM5 Headphones Noise Cancelling</div>
+        <div class="pcard-seller">
+          <div class="pcard-seller-av">SZ</div>
+          <span class="pcard-seller-name">SoundZone</span>
+          <span class="pcard-stars">★★★★★</span>
+        </div>
+        <div class="pcard-price-row">
+          <div><span class="pcard-price">18.500 MZN</span><span class="pcard-old">26.000</span></div>
+          <button class="pcard-add">+ Cesto</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="pcard">
+      <div class="pcard-img" style="background:#F0F5FF">
+        <span class="pcard-badge new">Novo</span>
+        <span class="pcard-wish">🤍</span>
+        <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=250&fit=crop" alt="Watch">
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat">Relógios</div>
+        <div class="pcard-name">Casio G-Shock GA-2100 Preto Carbono</div>
+        <div class="pcard-seller">
+          <div class="pcard-seller-av">LX</div>
+          <span class="pcard-seller-name">LuxTime MZ</span>
+          <span class="pcard-stars">★★★★☆</span>
+        </div>
+        <div class="pcard-price-row">
+          <div><span class="pcard-price">6.200 MZN</span></div>
+          <button class="pcard-add">+ Cesto</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PROMO BAND -->
+<div class="promo-band">
+  <div class="promo-card a">
+    <div class="promo-ico">🚀</div>
+    <div class="promo-title">Envio Rápido</div>
+    <div class="promo-desc">Entrega em 24–48h nas principais cidades de Moçambique.</div>
+    <div class="promo-cta">Saber mais →</div>
+  </div>
+  <div class="promo-card b">
+    <div class="promo-ico">🔒</div>
+    <div class="promo-title">Compra Segura</div>
+    <div class="promo-desc">Pagamento protegido. Devolução gratuita em 30 dias.</div>
+    <div class="promo-cta">Ver política →</div>
+  </div>
+  <div class="promo-card c">
+    <div class="promo-ico">🏪</div>
+    <div class="promo-title">Venda Connosco</div>
+    <div class="promo-desc">Registe a sua loja e alcance milhares de compradores.</div>
+    <div class="promo-cta">Começar grátis →</div>
+  </div>
+</div>
+
+<!-- MORE PRODUCTS -->
+<div class="section">
+  <div class="section-head">
+    <h2 class="section-title">Novas Chegadas</h2>
+    <a class="section-link">Ver todos →</a>
+  </div>
+  <div class="products">
+    <div class="pcard">
+      <div class="pcard-img" style="background:#FFF0F5">
+        <span class="pcard-badge new">Novo</span>
+        <span class="pcard-wish">🤍</span>
+        <img src="https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=400&h=250&fit=crop" alt="Laptop">
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat">Computadores</div>
+        <div class="pcard-name">HP Pavilion 15" Intel i7 16GB RAM SSD 512GB</div>
+        <div class="pcard-seller">
+          <div class="pcard-seller-av">TC</div>
+          <span class="pcard-seller-name">TechCenter</span>
+          <span class="pcard-stars">★★★★★</span>
+        </div>
+        <div class="pcard-price-row">
+          <div><span class="pcard-price">45.000 MZN</span></div>
+          <button class="pcard-add">+ Cesto</button>
+        </div>
+      </div>
+    </div>
+    <div class="pcard">
+      <div class="pcard-img" style="background:#FAFAF0">
+        <span class="pcard-badge">-25%</span>
+        <span class="pcard-wish">🤍</span>
+        <img src="https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=400&h=250&fit=crop" alt="Perfume">
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat">Beleza</div>
+        <div class="pcard-name">Conjunto Perfumes Dior Sauvage &amp; Miss Dior</div>
+        <div class="pcard-seller">
+          <div class="pcard-seller-av">BL</div>
+          <span class="pcard-seller-name">BeautyLux</span>
+          <span class="pcard-stars">★★★★☆</span>
+        </div>
+        <div class="pcard-price-row">
+          <div><span class="pcard-price">7.500 MZN</span><span class="pcard-old">10.000</span></div>
+          <button class="pcard-add">+ Cesto</button>
+        </div>
+      </div>
+    </div>
+    <div class="pcard">
+      <div class="pcard-img" style="background:#F0FFF5">
+        <span class="pcard-badge hot">🔥 Hot</span>
+        <span class="pcard-wish">🤍</span>
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=250&fit=crop" alt="Bike">
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat">Desporto</div>
+        <div class="pcard-name">Bicicleta MTB Trek 26" 21 Velocidades</div>
+        <div class="pcard-seller">
+          <div class="pcard-seller-av">SP</div>
+          <span class="pcard-seller-name">SportPro MZ</span>
+          <span class="pcard-stars">★★★★★</span>
+        </div>
+        <div class="pcard-price-row">
+          <div><span class="pcard-price">15.800 MZN</span><span class="pcard-old">21.000</span></div>
+          <button class="pcard-add">+ Cesto</button>
+        </div>
+      </div>
+    </div>
+    <div class="pcard">
+      <div class="pcard-img" style="background:#F8F0FF">
+        <span class="pcard-badge">-40%</span>
+        <span class="pcard-wish">🤍</span>
+        <img src="https://images.unsplash.com/photo-1556909211-36987daf7b4d?w=400&h=250&fit=crop" alt="Kitchen">
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat">Electrodomésticos</div>
+        <div class="pcard-name">Airfryer Philips XXL 6.2L Display Digital</div>
+        <div class="pcard-seller">
+          <div class="pcard-seller-av">HM</div>
+          <span class="pcard-seller-name">HomeMart</span>
+          <span class="pcard-stars">★★★★☆</span>
+        </div>
+        <div class="pcard-price-row">
+          <div><span class="pcard-price">8.900 MZN</span><span class="pcard-old">14.800</span></div>
+          <button class="pcard-add">+ Cesto</button>
+        </div>
+      </div>
+    </div>
+    <div class="pcard">
+      <div class="pcard-img" style="background:#FFF8EE">
+        <span class="pcard-badge new">Novo</span>
+        <span class="pcard-wish">🤍</span>
+        <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400&h=250&fit=crop" alt="Shoes">
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat">Calçado</div>
+        <div class="pcard-name">Adidas Ultraboost 22 Corrida Branco &amp; Preto</div>
+        <div class="pcard-seller">
+          <div class="pcard-seller-av">SS</div>
+          <span class="pcard-seller-name">SportStyle</span>
+          <span class="pcard-stars">★★★★★</span>
+        </div>
+        <div class="pcard-price-row">
+          <div><span class="pcard-price">5.600 MZN</span></div>
+          <button class="pcard-add">+ Cesto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRUSTED SELLERS -->
+<div class="section">
+  <div class="section-head">
+    <h2 class="section-title">Vendedores de Confiança</h2>
+    <a class="section-link">Ver todos →</a>
+  </div>
+  <div class="sellers">
+    <div class="seller-card">
+      <div class="seller-av">TL</div>
+      <div class="seller-name">TechLux Store</div>
+      <div class="seller-items">1.240 produtos · Maputo</div>
+      <div class="seller-stars">★★★★★ 4.9</div>
+      <button class="seller-follow">Seguir</button>
+    </div>
+    <div class="seller-card">
+      <div class="seller-av" style="background:#E8F5E9;color:#2D7A3A">DH</div>
+      <div class="seller-name">Deco Home MZ</div>
+      <div class="seller-items">880 produtos · Beira</div>
+      <div class="seller-stars">★★★★★ 4.8</div>
+      <button class="seller-follow">Seguir</button>
+    </div>
+    <div class="seller-card">
+      <div class="seller-av" style="background:#FFF3CD;color:#856404">MZ</div>
+      <div class="seller-name">ModaZone Moz</div>
+      <div class="seller-items">2.100 produtos · Nampula</div>
+      <div class="seller-stars">★★★★☆ 4.7</div>
+      <button class="seller-follow">Seguir</button>
+    </div>
+    <div class="seller-card">
+      <div class="seller-av" style="background:#E3F2FD;color:#1565C0">SP</div>
+      <div class="seller-name">SportPro MZ</div>
+      <div class="seller-items">650 produtos · Maputo</div>
+      <div class="seller-stars">★★★★★ 4.9</div>
+      <button class="seller-follow">Seguir</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="logo" style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff">Danca<span style="color:var(--brand)">Shop</span><sup style="font-size:9px;color:var(--gold);vertical-align:super">®</sup></div>
+      <p>O marketplace de Manuel Danca — conectando compradores e vendedores em todo Moçambique e no mundo.</p>
+      <div class="socials">
+        <div class="soc-btn">f</div>
+        <div class="soc-btn">𝕏</div>
+        <div class="soc-btn">in</div>
+        <div class="soc-btn">▶</div>
+        <div class="soc-btn">📷</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Comprar</h4>
+      <ul>
+        <li><a href="#">Categorias</a></li>
+        <li><a href="#">Promoções</a></li>
+        <li><a href="#">Novidades</a></li>
+        <li><a href="#">Marcas</a></li>
+        <li><a href="#">Mais vendidos</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Vender</h4>
+      <ul>
+        <li><a href="#">Abrir loja</a></li>
+        <li><a href="#">Centro de vendedor</a></li>
+        <li><a href="#">Taxas &amp; comissões</a></li>
+        <li><a href="#">Publicidade</a></li>
+        <li><a href="#">Parceiros</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Ajuda</h4>
+      <ul>
+        <li><a href="#">Central de ajuda</a></li>
+        <li><a href="#">Rastrear encomenda</a></li>
+        <li><a href="#">Devoluções</a></li>
+        <li><a href="#">Pagamentos</a></li>
+        <li><a href="#">Contacto</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Empresa</h4>
+      <ul>
+        <li><a href="#">Sobre nós</a></li>
+        <li><a href="#">Imprensa</a></li>
+        <li><a href="#">Carreiras</a></li>
+        <li><a href="#">Privacidade</a></li>
+        <li><a href="#">Termos</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="copy">© 2025 DancaShop® — Manuel Danca. Todos os direitos reservados.</span>
+    <div class="pay-icons">
+      <span class="pay-ico">Visa</span>
+      <span class="pay-ico">MC</span>
+      <span class="pay-ico">M-Pesa</span>
+      <span class="pay-ico">e-Mola</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.pcard-wish').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.stopPropagation();
+      btn.textContent=btn.textContent==='🤍'?'❤️':'🤍';
+    });
+  });
+  document.querySelectorAll('.seller-follow').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      btn.textContent=btn.textContent==='Seguir'?'A seguir ✓':'Seguir';
+      btn.style.background=btn.textContent.includes('A seguir')?'var(--brand)':'';
+      btn.style.color=btn.textContent.includes('A seguir')?'#fff':'';
+    });
+  });
+  document.querySelectorAll('.pcard-add').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      btn.textContent='✓ Adicionado';
+      btn.style.background='var(--success)';
+      setTimeout(()=>{btn.textContent='+ Cesto';btn.style.background='';},1800);
+    });
+  });
+  document.querySelectorAll('.nav-link').forEach(l=>{
+    l.addEventListener('click',()=>{
+      document.querySelectorAll('.nav-link').forEach(x=>x.classList.remove('active'));
+      l.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
